@@ -1,0 +1,187 @@
+Value,Map
+ALL TYPES SEPARATION,All Types Separation
+BURNED BEAD,Burned Bead
+CHAFER SEPARATION,Chafing in Rim Flange Area
+CHAFING IN RIM FLANGE AREA,Chafing in Rim Flange Area
+CHIPPING/CHUNKING/FLAKING,Chipping/Chunking/Flaking
+CIRCUMFERENTIAL BREAK,Carcass Break – Circumferential Ply Break
+CIRCUMFERENTIAL CRACKING,Irregular/Weather/Circumfrential Cracking
+CUT GROWTH CRACKING,Separation Due to Cut or Puncture
+CUTS - SHOULDER,Cuts - Shoulder
+CUTS - SIDEWALL,Cuts - Sidewall
+CUTS - TREAD,Cuts - Tread
+DAMAGED BY FOREIGN OBJECT,Damaged by Foreign Object/Equipment
+DELAMINATION,Delamination
+DIAGONAL CRACKING,Radial or Diagonal Cracking
+FABRIC FATIGUE,Run Flat / Underinflated
+FACTORY REPAIR PROBLEM,Factory Repair Condition
+FLOW CRACKING,Flow Cracking
+GROOVE CRACKING,Groove Cracking
+IMPROPER BEAD SEATING,Improper Bead Seating
+INSPECTION,Spare
+IRREGULAR CRACKING,Irregular/Weather/Circumfrential Cracking
+IRREGULAR WEAR,Irregular/Rapid Wear
+LINER CRACKS,Liner Cracks
+OPEN SPLICES,Open Splices
+PLY SPLIT / LOOSE PLY,Ply Split / Loose Ply
+RADIAL CRACKING,Radial or Diagonal Cracking
+RAPID TREAD WEAR,Irregular/Rapid Wear
+RUN FLAT,Run Flat / Underinflated
+RUN OVERLOADED,Run Overloaded
+RUN UNDERINFLATED,Run Flat / Underinflated
+SCRAP,Scrap
+SEPARATION BELOW GG GROOVE,Separation Below GG Groove-Bead Bundle
+SEPARATION DUE TO  CUT,Separation Due to Cut or Puncture
+STONE DRILLING,Stone Drilling
+THIN LINER,Thin Liner
+TURNUP ENDING SEPARATION,Turnup Ending Separation
+UNIFORMITY,Uniformity - Low Frequency <10HZ
+UNUSUAL ADJUSTABLE CONDITIONS,Unusual Adjustable Conditions
+VENTING DAMAGE,Vent Leaks/Damage
+WEATHER CRACKING,Irregular/Weather/Circumfrential Cracking
+WILD BEAD WIRE/BROKEN BEAD,Wild Bead Wire/Broken Bead
+WORN OUT,Worn out
+SEPARATION - TREAD,All Types Separation - Crown
+SEPARATION - CHIPPER,All Types Separation - Bead
+SEPARATION - TURNUP,Turnup Ending Separation
+SEPARATION - BELT EDGE,Belt Edge Separation – Beyond the Shoulder
+ZERO DEGREE PULL THRU - SHLDR,Ply Split / Loose Ply
+ZERO DEGREE PULL THRU - CENTER,Ply Split / Loose Ply
+CUT SEPARATION,Separation Due to Cut or Puncture
+CUT TREAD,Cuts - Tread
+IMPACT BREAK,Impact Breaks
+REPAIR FAILURE,Scrap
+DATA CORRECTION,Unknown/Unclear
+CUT SIDEWALL,Cuts - Sidewall
+FLANGE EROSION,Chafing in Rim Flange Area
+EQUIPMENT DAMAGE,Damaged by Foreign Object/Equipment
+BELT SEPARATION,Belt Edge Separation – Beyond the Shoulder
+BELT EDGE SEPARATION,Belt Edge Separation – Beyond the Shoulder
+LOWER PLY BREAK,Carcass Break – Circumferential Ply Break
+CHIP/CHUNK,Chipping/Chunking/Flaking
+FLIPPING,Rotate
+ROTATION FOR SPARE,Rotate
+CASING SEPARATION/DAMAGE,All Types Separation - Sidewall
+EXCEED TKPH/WCF,Run Above TMPH/TKPH Parameters
+TRAPPED AIR/FOREIGN MATERIAL,Factory Repair Condition
+THIN UNDERTREAD,Groove Cracking
+PLY ENDING SEPARATION,Turnup Ending Separation
+CUT SHOULDER,Cuts - Shoulder
+TUBE FAILURE,Rim/Valve/Mounting Condition
+SEPARATION LOWER WEDGE,All Types Separation - Sidewall
+SPREAD PLY SPLICE,Ply Split / Loose Ply
+VALVE STEM,Rim/Valve/Mounting Condition
+SPUN WHEEL,Improper Bead Seating
+SEPARATION MIDDLE WEDGE,All Types Separation - Sidewall
+ROCK BETWEEN DUALS,Cuts - Shoulder
+FIELD REPAIR PROBLEM,Field Repair Condition
+ELECTRICAL CHARGE,Burned Bead
+CHIPPER SEPARATION,All Types Separation - Bead
+RIM HARDWARE,Rim/Valve/Mounting Condition
+FLAT TIRE,Run Flat / Underinflated
+FLAT SPOT IN TREAD,Irregular/Rapid Wear
+FOR INSPECTION,Spare
+FOR RETREADING,Worn Out
+FOR SECTION ADJ.,Field Repair Condition
+FOR SPARE,Spare
+NOT WORTH REPAIRING,Scrap
+SEPARATION - HEAT,Run Above TMPH/TKPH Parameters
+SEPARACION POR CORTE,Separation Due to Cut or Puncture
+SEPARACION POR CALOR,Separation Due to Cut or Puncture
+TREAD SEPARATION/ HEAT SEP,Run Above TMPH/TKPH Parameters
+MECHANICAL WORK,Spare
+REPAIR - TREAD SPOT REQUIRED,Field Repair Condition
+REPAIR ON MACHINE,Field Repair Condition
+TOO MANY REPAIRS,Scrap
+TREAD PEEL,All Types Separation - Crown
+TOO LARGE TO REPAIR,Scrap
+TREAD SEPERATION (CUTS),All Types Separation - Crown
+REPAIR,Field Repair Condition
+ROCK CUT TREADFACE,Cuts - Tread
+SEPARATION UPPER WEDGE,All Types Separation - Sidewall
+ZIPPER SEPARATION,Carcass Break – Circumferential Ply Break
+GOODYEAR SHIPPING ERROR,Inventory
+MECHANICAL DAMAGE,Damaged by Foreign Object/Equipment
+SEP TO WIRE/LUGS,All Types Separation - Crown
+SEP CAUSED BY IMPACT,Impact Breaks
+SEP/SHL S DIA,All Types Separation
+SECTION ROCK BOLT ,Field Repair Condition
+ROTATE LRO TO RRI,Rotate
+SECTION REPAIR BLOW OUT,Field Repair Condition
+TURN,Rotate
+SECTION,Field Repair Condition
+LOWER SIDEWALL CUT L,Cuts - Sidewall
+SAND BLAST PAINT,Rim/Valve/Mounting Condition
+UNKNOWN,Unknown/Unclear
+FOREIGN OBJECTS,Damaged by Foreign Object/Equipment
+TREAD SEPARATION,All Types Separation - Crown
+BEAD DAMAGE,Damaged by Foreign Object/Equipment
+CHIPPER WIRE EXPOSED,Bead Face Erosion
+NON-DESTRUCTIVE TESTING,Unknown/Unclear
+BEAD HEEL SEPARATION,All Types Separation - Bead
+                    INDEXING,Improper Bead Seating
+INDEXING,Improper Bead Seating
+SAFETY CONCERN,Scrap
+BULGE SIDEWALL,All Types Separation - Sidewall
+SIDEWALL FATIGUE,Run Flat / Underinflated
+BEAD FACE POCKETING,Bead Face Erosion
+LINER DAMAGE,All Types Separation - Liner
+BEAD SEPARATION,All Types Separation - Bead
+BACK TO INVENTORY,Inventory
+BEAD SPLIT,Bead Face Erosion
+BELT EDGE SEP. ,Belt Edge Separation – Beyond the Shoulder
+BEADS INDEX,Improper Bead Seating
+R.A.R,Inventory
+IMPACT SIDEWALL,Impact Breaks
+DOES NOT FIT,Rim/Valve/Mounting Condition
+DOUBLE MOLDING,Factory Repair Condition
+FIELD REPAIR PROBLEMS,Field Repair Condition
+NEW CODE,Unknown/Unclear
+TRAPPED AIR / FOREIGN MATERIAL,Factory Repair Condition
+EROSION - ALLIGNMENT RIBS,Irregular/Rapid Wear
+EROSION - CASING - SHLDR,Irregular/Rapid Wear
+TREAD BELT BREAK,Impact Breaks
+TREAD BELT DECOUPLING,All Types Separation - Crown
+LINER SEPARATION/CRACKS,All Types Separation - Liner
+DESGASTE IRREGULAR,Irregular/Rapid Wear
+DESGASTE/ DANO EN EL HOMBRO,Irregular/Rapid Wear
+"CHIP SEP 18""",All Types Separation - Bead
+TONGUE OUT IMPACT,Impact Breaks
+EROSION - GROOVE,Irregular/Rapid Wear
+DOES NOT MATCH,Rim/Valve/Mounting Condition
+FIRE SCRAP,Scrap
+EROSION - SHOULDER,Irregular/Rapid Wear
+FLANGE CRACKED,Rim/Valve/Mounting Condition
+EMPAREJAMIENTO,Rotate
+FALLA DE REPARACION,Scrap
+FALLA DE LAINER,Liner Cracks
+EQUIPMENT FIRE,Damaged by Foreign Object/Equipment
+EQUIPMENT DAMAGED,Damaged by Foreign Object/Equipment
+EROSION OF ALIGNMENT RIBS,Irregular/Rapid Wear
+ERROR,Unknown/Unclear
+FOR REAR,Rotate
+HOURS / MM,Rotate
+WORN TIRE INSTALLED,Worn out
+BULDGE,All Types Separation - Sidewall
+DEFLATED TIRE FOR REMOVAL (MEC,Rotate
+DEFORMACION,Run Flat / Underinflated
+DATA ERROR,Unknown/Unclear
+DANO POR OPERACION,Damaged by Foreign Object/Equipment
+DANO POR FRENO,Impact Breaks
+DANO POR ACCIDENTE,Damaged by Foreign Object/Equipment
+DANO EN EL COSTADO,All Types Separation - Sidewall
+DANO EN EL TALON,Bead Face Erosion
+DATA   ERROR,Unknown/Unclear
+DATA   ,Unknown/Unclear
+SLAG IN TIRE,Damaged by Foreign Object/Equipment
+RETREAD SCRAP,Scrap
+SECTION FAILURE N/B,Field Repair Condition
+HOURED OUT - ON FRONT,Rotate
+HIGH HOURS FRONT,Rotate
+TREAD SEPERATION,All Types Separation - Crown
+TREAD SEP,All Types Separation - Crown
+CCCCCCCCCCCCCCCCCCCCCCCCC,Unknown/Unclear
+BEAD EROSION,Bead Face Erosion
+CUT (HEAT) SEPARATION,Separation Due to Cut or Puncture
+CUT ( HEAT ) SEPARATION-,Separation Due to Cut or Puncture
+?,Unknown/Unclear
