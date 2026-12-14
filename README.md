@@ -1,54 +1,64 @@
 # EmTrack Database Merger (DataMigration)
 
-Desktop data migration and ETL utility to extract, map, and migrate legacy **Microsoft Access (`.mdb`)** databases (`EmTrack3`) into **CSV**, local **SQLite**, and **Azure SQL Server** (`EmTrack4`).
+Modern **Flutter Web + FastAPI** data migration platform (with legacy Python Tkinter fallback) to inspect, export, stage, and migrate **Microsoft Access (`.mdb` / `.accdb`)** databases (`EmTrack3`) into **CSV**, local **SQLite**, and **Azure SQL Server** (`EmTrack4`).
 
 ---
 
-## Quick Start (One-Command Run on Windows)
+## Quick Start (Flutter Web + FastAPI Backend)
 
 1. Clone this repository:
    ```powershell
    git clone https://github.com/weblordoffice/Emtrack-Database.git
    cd Emtrack-Database
    ```
-2. Run the launcher (or double-click `run.bat` in File Explorer):
+2. Run the Web App + Backend launcher (or double-click `run_web.bat`):
    ```powershell
-   .\run.bat
+   .\run_web.bat
    ```
+   This sets up `venv311`, installs `requirements.txt`, builds `emtrack_flutter/build/web` if needed, starts FastAPI on `http://localhost:8080`, and opens the app in your browser.
 
-**What `run.bat` does automatically:**
-- Checks for **Python 3.11 (64-bit)** (if not installed, installs it automatically via `winget` or the official Python 3.11.9 installer).
-- Creates a local virtual environment (`venv311`) and installs dependencies from `requirements.txt`.
-- Launches the **Database Manager** GUI (`DatabaseManager.py`).
+   *(Default plant sign-in from `USERS`: `Admin` / `first` or `Administrator` / `first`.)*
 
 ---
 
-## How to Use the GUI
+## Key Features in the Web Workspace
 
-1. **`Select File(s)...`** — Select one or more `.mdb` (Microsoft Access) database files.
-2. **`Export .csv (Full File)`** — Exports all tables (or selected tables via popup) to CSV files inside `Tables/`.
-3. **`Export .csv (Single Table)`** — Pick a single table and specific columns to export to CSV inside `Tables/`.
-4. **`Add file(s) to Database`** — Dumps the selected `.mdb` tables into a local `Local.sqlite` database.
-5. **`Send Local to Azure`** — Uploads a `.sqlite` database to Azure SQL Server (requires `Azure.txt` configuration).
-
----
-
-## Optional: Azure SQL & Batch Merger Setup
-
-1. Copy `Azure.txt.example` to `Azure.txt` in the project root and add your credentials in a single comma-separated line (no header):
-   ```text
-   server_name,username,password,database_name
-   ```
-   *(Enter only the `server_name` prefix; `.database.windows.net` is appended automatically.)*
-2. Place `.mdb` files inside the `Databases/` folder and run the automated batch merger:
-   ```powershell
-   .\run.bat merge
-   ```
+1. **Upload `.mdb`:** Select or upload an Access database; the backend scans all tables and row counts automatically.
+2. **Export Reports & Local Files:**
+   - **Export CSV Bundle (.zip)** — Search/pick tables in 1 click and download all CSVs as a ZIP.
+   - **Export Single Table** — Pick a table and specific columns to download CSV.
+   - **Build & Download `Local.sqlite`** — Stage selected tables into a local SQLite database.
+3. **1-Click Azure Cloud Upload:**
+   - Uses server-side credentials (`Azure.txt` or `AZURE_SQL_*` environment variables) — never exposed to end users.
+4. **Interactive Guided Tour & Output Panel:**
+   - First-time spotlight walkthrough (`Guide` button to replay anytime), live progress bar, table previews, and skipped-view diagnostics.
 
 ---
 
-## Troubleshooting / Prerequisites
+## Server-Side Azure Configuration
 
-- **Opening `.mdb` files on a PC without Microsoft Access:** If `pyodbc` reports that `{Microsoft Access Driver (*.mdb, *.accdb)}` is missing, install the **Microsoft Access Database Engine 2016 Redistributable (64-bit)** from Microsoft.
-- **Logs:** Runtime errors and session logs are saved inside the `Logs/` directory.
-- **Original documentation:** See `README.txt` for detailed descriptions of each Python script and mapping directory.
+Copy `Azure.txt.example` to `Azure.txt` in the project root (excluded from Git via `.gitignore`) with a single comma-separated line:
+```text
+server_name,username,password,database_name
+```
+*(Or set `AZURE_SQL_SERVER`, `AZURE_SQL_USER`, `AZURE_SQL_PASSWORD`, and `AZURE_SQL_DATABASE` environment variables on your server.)*
+
+---
+
+## Legacy Desktop GUI (Optional)
+
+To run the original Tkinter desktop utility instead of the Web app:
+```powershell
+.\run.bat
+```
+For automated batch merging using `Databases\`:
+```powershell
+.\run.bat merge
+```
+
+---
+
+## Troubleshooting
+
+- **Windows `.mdb` ODBC Driver:** If `pyodbc` reports `{Microsoft Access Driver (*.mdb, *.accdb)}` is missing, install **Microsoft Access Database Engine 2016 Redistributable (64-bit)**.
+- **Linux VPS:** Install `mdbtools` (`apt install mdbtools`); `backend_api.py` automatically falls back to `mdbtools` when Windows Access ODBC is absent.
