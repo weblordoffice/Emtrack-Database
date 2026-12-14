@@ -124,7 +124,7 @@ def applyBasicMap():
     df_new = pd.DataFrame(new_data, columns=['Value', 'Map']).reset_index()
     mapper = mapper.rename(columns={'Removal Reason': 'Map'})
     df_new = df_new.merge(mapper, how='left')
-    df_new.drop('Map', 1, inplace=True)
+    df_new.drop('Map', axis=1, inplace=True)
     df_new = df_new.rename(columns={'Removal Code': 'Map'})
     df_new.drop_duplicates(inplace=True)
     df_new[['Value', 'Map']].to_csv(mapRmv, index=False, encoding='utf-8')

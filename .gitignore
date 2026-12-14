@@ -1,22 +1,13 @@
-# Virtual environments
 venv/
 venv311/
 .venv/
-
-# Python cache
+.idea/
+.vscode/
 __pycache__/
 *.py[cod]
-*$py.class
-
-# Local databases & credentials
 *.sqlite
 *.db
 Azure.txt
-
-# IDE
-.idea/
-.vscode/
-
-# OS files
-Thumbs.db
+Logs/
 .DS_Store
+Thumbs.db

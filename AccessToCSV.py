@@ -382,10 +382,10 @@ class AccessToCSV:
         query = "SELECT OperationTypeId FROM OperationType WHERE OperationTypetName = {0}".format("'Other'")
         df['OperationTypeId'] = azure.get_connection().execute(query).fetchone()[0]
         df = df.merge(master_lookup[['AverageLoadingReqId#', 'AverageLoadingReqId']].drop_duplicates(),
-                      how='left').drop(['AverageLoadingReqId#'], 1)
+                      how='left').drop(['AverageLoadingReqId#'], axis=1)
         df = df.merge(master_lookup[['TreadDepthMethodId#', 'TreadDepthMethodId']].drop_duplicates(),
-                      how='left').drop(['TreadDepthMethodId#'], 1)
-        df = df.merge(master_lookup[['CuttingId#', 'CuttingId']], how='left').drop(['CuttingId#'], 1)
+                      how='left').drop(['TreadDepthMethodId#'], axis=1)
+        df = df.merge(master_lookup[['CuttingId#', 'CuttingId']], how='left').drop(['CuttingId#'], axis=1)
         df = df[df['LocationName'] != 'Dave\'s Gold Mine']
         df['TreadDepthMethodId'].fillna(1)
         df['ParentAccountId#'] = df['LocationId#']
@@ -466,7 +466,7 @@ class AccessToCSV:
         df['VehicleNumber'] = df['VehicleNumber'].fillna(0)
         df = df.merge(removal_tread, how='left')
         df['RemovalTread'] = df['DefaultRemovalTreadDepth']
-        df = df.merge(master_lookup[['CuttingId#', 'CuttingId']], how='left').drop(['CuttingId#'], 1)
+        df = df.merge(master_lookup[['CuttingId#', 'CuttingId']], how='left').drop(['CuttingId#'], axis=1)
         df['CurrentMiles'] = round(df['CurrentMiles'] * 1.609344,0)  # Convert miles to km (EMTrack III exports in imperial, EMTrack IV imports in metric)
         df['RemovalTread'] = round(df['RemovalTread'] / 32 * 25.4,0) # Convert tread depth 32nds to mm (EMTrack III exports in imperial, EMTrack IV imports in metric)
 
@@ -957,7 +957,7 @@ class AccessToCSV:
                 if not df.empty:
                     df['CreatedDate'] = df['CreatedDate'].apply(lambda x: x[:-3] if pd.notnull(x) else x)
                     df['UpdatedDate'] = df['UpdatedDate'].apply(lambda x: x[:-3] if pd.notnull(x) else x)
-                    df = pd.merge(df, parent_account_lookup, how='left').drop(['ParentAccountId#'], 1)
+                    df = pd.merge(df, parent_account_lookup, how='left').drop(['ParentAccountId#'], axis=1)
                     df.drop_duplicates(subset=['LocationId#'], inplace=True)
                     try:
                         azure.data_engine.execute("""ALTER TABLE Location ADD LocationId# INT NULL""")
@@ -982,8 +982,8 @@ class AccessToCSV:
                 if not df.empty:
                     df['CreatedDate'] = df['CreatedDate'].apply(lambda x: x[:-3] if pd.notnull(x) else x)
                     df['UpdatedDate'] = df['UpdatedDate'].apply(lambda x: x[:-3] if pd.notnull(x) else x)
-                    df = pd.merge(df, parent_account_lookup, how='left').drop(['ParentAccountId#'], 1)
-                    df = pd.merge(df, location_lookup, how='left').drop(['LocationId#'], 1)
+                    df = pd.merge(df, parent_account_lookup, how='left').drop(['ParentAccountId#'], axis=1)
+                    df = pd.merge(df, location_lookup, how='left').drop(['LocationId#'], axis=1)
                     df.drop_duplicates(subset=['VehicleId#'], inplace=True)
                     try:
                         azure.data_engine.execute("""ALTER TABLE Vehicle ADD VehicleId# INT NULL""")
@@ -1008,9 +1008,9 @@ class AccessToCSV:
                 if not df.empty:
                     df['CreatedDate'] = df['CreatedDate'].apply(lambda x: x[:-3] if pd.notnull(x) else x)
                     df['UpdatedDate'] = df['UpdatedDate'].apply(lambda x: x[:-3] if pd.notnull(x) else x)
-                    df = pd.merge(df, parent_account_lookup, how='left').drop(['ParentAccountId#'], 1)
-                    df = pd.merge(df, location_lookup, how='left').drop(['LocationId#'], 1)
-                    df = pd.merge(df, vehicle_lookup, how='left').drop(['VehicleId#'], 1)
+                    df = pd.merge(df, parent_account_lookup, how='left').drop(['ParentAccountId#'], axis=1)
+                    df = pd.merge(df, location_lookup, how='left').drop(['LocationId#'], axis=1)
+                    df = pd.merge(df, vehicle_lookup, how='left').drop(['VehicleId#'], axis=1)
                     df.drop_duplicates(subset=['TireId#'], inplace=True)
                     try:
                         azure.data_engine.execute("""ALTER TABLE Tire ADD TireId# INT NULL""")
@@ -1037,10 +1037,10 @@ class AccessToCSV:
                     rims_added = True
                     df['CreatedDate'] = df['CreatedDate'].apply(lambda x: x[:-3] if pd.notnull(x) else x)
                     df['UpdatedDate'] = df['UpdatedDate'].apply(lambda x: x[:-3] if pd.notnull(x) else x)
-                    df = pd.merge(df, parent_account_lookup, how='left').drop(['ParentAccountId#'], 1)
-                    df = pd.merge(df, location_lookup, how='left').drop(['LocationId#'], 1)
-                    df = pd.merge(df, vehicle_lookup, how='left').drop(['VehicleId#'], 1)
-                    df = pd.merge(df, tire_lookup, how='left').drop(['TireId#'], 1)
+                    df = pd.merge(df, parent_account_lookup, how='left').drop(['ParentAccountId#'], axis=1)
+                    df = pd.merge(df, location_lookup, how='left').drop(['LocationId#'], axis=1)
+                    df = pd.merge(df, vehicle_lookup, how='left').drop(['VehicleId#'], axis=1)
+                    df = pd.merge(df, tire_lookup, how='left').drop(['TireId#'], axis=1)
                     df.drop_duplicates(subset=['RimId#'], inplace=True)
                     try:
                         azure.data_engine.execute("""ALTER TABLE Rim ADD RimId# INT NULL""")
@@ -1066,18 +1066,18 @@ class AccessToCSV:
                 if not df.empty:
                     df['CreatedDate'] = df['CreatedDate'].apply(lambda x: x[:-3] if pd.notnull(x) else x)
                     df['UpdatedDate'] = df['UpdatedDate'].apply(lambda x: x[:-3] if pd.notnull(x) else x)
-                    df = pd.merge(df, parent_account_lookup, how='left').drop(['ParentAccountId#'], 1)
-                    df = pd.merge(df, location_lookup, how='left').drop(['LocationId#'], 1)
-                    df = pd.merge(df, vehicle_lookup, how='left').drop(['VehicleId#'], 1)
-                    df = pd.merge(df, tire_lookup, how='left').drop(['TireId#'], 1)
+                    df = pd.merge(df, parent_account_lookup, how='left').drop(['ParentAccountId#'], axis=1)
+                    df = pd.merge(df, location_lookup, how='left').drop(['LocationId#'], axis=1)
+                    df = pd.merge(df, vehicle_lookup, how='left').drop(['VehicleId#'], axis=1)
+                    df = pd.merge(df, tire_lookup, how='left').drop(['TireId#'], axis=1)
                     if rims_added:
-                        df = pd.merge(df, rim_lookup, how='left').drop(['RimId#'], 1)
+                        df = pd.merge(df, rim_lookup, how='left').drop(['RimId#'], axis=1)
                     else:
                         df = df.rename(columns={'RimId#': 'RimId'})
                         df['RimId'] = np.nan
 
                     df.drop_duplicates(subset=['InspectionId'], inplace=True)
-                    df = df.drop('InspectionId', 1)
+                    df = df.drop('InspectionId', axis=1)
                     azure.add_df_to_table(df, 'Inspection')
 
                 self.progress = 6 / total
@@ -1092,7 +1092,7 @@ class AccessToCSV:
                 df = df.rename(columns={'User': '[User]'})
                 if not df.empty:
                     df['EventDate'] = df['EventDate'].apply(lambda x: x[:-3] if pd.notnull(x) else x)
-                    df = pd.merge(df, vehicle_lookup, how='left').drop(['VehicleId#'], 1)
+                    df = pd.merge(df, vehicle_lookup, how='left').drop(['VehicleId#'], axis=1)
                     df.drop_duplicates(subset=['EventId#'], inplace=True)
                     try:
                         azure.data_engine.execute("""ALTER TABLE VehicleEvents ADD EventId# INT NULL""")
@@ -1115,7 +1115,7 @@ class AccessToCSV:
                 df = df.rename(columns={'User': '[User]'})
                 if not df.empty:
                     df['EventDate'] = df['EventDate'].apply(lambda x: x[:-3] if pd.notnull(x) else x)
-                    df = pd.merge(df, tire_lookup, how='left').drop(['TireId#'], 1)
+                    df = pd.merge(df, tire_lookup, how='left').drop(['TireId#'], axis=1)
                     df.drop_duplicates(subset=['EventId#'], inplace=True)
                     try:
                         azure.data_engine.execute("""ALTER TABLE TireEvents ADD EventId# INT NULL""")

@@ -26,7 +26,7 @@ def generateAzureValues():
     df = pd.DataFrame(master_list, columns=['Size', 'Manufacturer'])
     df = df.drop_duplicates()
     df = df.loc[pd.notnull(df['Size'])]
-    df = df.append({'Size': 'Unknown', 'Manufacturer': ''}, ignore_index=True)
+    df = pd.concat([df, pd.DataFrame([{'Size': 'Unknown', 'Manufacturer': ''}])], ignore_index=True)
     df.to_csv(os.path.join(new_values_dir, 'TireSize.csv'), index=False)
 
     # Vehicle Make/Model/Type

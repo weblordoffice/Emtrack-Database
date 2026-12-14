@@ -252,7 +252,7 @@ class App:
                     # atc = AccessToCSV()
                     # work = threading.Thread(target=atc.old_em_to_new_azure, args=(local,))
                     # work.start()
-                    # while work.isAlive():
+                    # while work.is_alive():
                     #     status.config(text='Dumping ' + os.path.basename(self.files[mdb]) + ' to Azure...    ' +
                     #                        '{0:.2f}%'.format(atc.progress * 100))
                     #     self.master.update()

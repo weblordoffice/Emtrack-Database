@@ -1,0 +1,3 @@
+UserID,UserName,UserPW,SecLevel,UserType,AccessAcct,LastLogin
+"Admin","Administrator","first",5,,"All","07/02/00 14:11:03"
+"Work","Operator","Hard",3,,"All",
