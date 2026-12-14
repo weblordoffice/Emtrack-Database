@@ -92,11 +92,12 @@ class _ManagerPageState extends State<ManagerPage> {
         jobs.lastOutput!.kind == 'azure' &&
         jobs.lastOutput!.errorMessage == null;
 
+    final narrow = MediaQuery.sizeOf(context).width < 600;
     return SafeArea(
       child: Align(
         alignment: Alignment.topCenter,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+          padding: EdgeInsets.fromLTRB(narrow ? 12 : 20, narrow ? 12 : 20, narrow ? 12 : 20, 28),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 920),
             child: Column(
@@ -106,9 +107,11 @@ class _ManagerPageState extends State<ManagerPage> {
                   step1Done: step1Done,
                   step2Done: step2Done,
                   step3Done: step3Done,
+                  backendConnected: jobs.backendConnected,
                   onReplayTour: _startTour,
+                  onConfigureServer: kIsWeb ? null : () => _configureServer(context),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 KeyedSubtree(
                   key: _keyUploadCard,
                   child: _UploadHeroCard(
@@ -126,6 +129,7 @@ class _ManagerPageState extends State<ManagerPage> {
                       child: _AzureMigrationCard(
                         jobs: jobs,
                         hasDb: hasDb,
+                        expandSpace: sideBySide,
                         onUploadAll: () => _sendAzure(context, chooseTables: false),
                         onUploadSelected: () => _sendAzure(context, chooseTables: true),
                       ),
@@ -134,6 +138,7 @@ class _ManagerPageState extends State<ManagerPage> {
                       key: _keyExportCard,
                       child: _ReportsExportCard(
                         jobs: jobs,
+                        expandSpace: sideBySide,
                         onExportBundle: () => _exportAll(context),
                         onExportSingle: () => _exportOne(context),
                         onBuildSqlite: () => _addToDatabase(context),
@@ -344,6 +349,33 @@ class _ManagerPageState extends State<ManagerPage> {
   void _toast(BuildContext context, String message) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
+
+  Future<void> _configureServer(BuildContext context) async {
+    final current = await jobs.backend.baseUrl;
+    if (!context.mounted) return;
+    final ctrl = TextEditingController(text: current);
+    final url = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFFF3F6F4),
+        title: const Text('Backend Server URL'),
+        content: TextField(
+          controller: ctrl,
+          decoration: const InputDecoration(
+            labelText: 'Server URL (e.g. http://192.168.1.10:8080)',
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('Connect')),
+        ],
+      ),
+    );
+    if (url == null || !context.mounted) return;
+    final ok = await jobs.setBackendUrlAndConnect(url);
+    if (!context.mounted) return;
+    _toast(context, ok ? 'Connected to backend server.' : 'Could not reach server at $url');
+  }
 }
 
 class _ColumnChoice {
@@ -358,59 +390,130 @@ class _WorkflowHeader extends StatelessWidget {
     required this.step1Done,
     required this.step2Done,
     required this.step3Done,
+    required this.backendConnected,
     required this.onReplayTour,
+    this.onConfigureServer,
   });
 
   final bool step1Done;
   final bool step2Done;
   final bool step3Done;
+  final bool backendConnected;
   final VoidCallback onReplayTour;
+  final VoidCallback? onConfigureServer;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE3EAE6)),
-        boxShadow: const [BoxShadow(color: Color(0x0A163026), blurRadius: 12, offset: Offset(0, 4))],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                const Text(
-                  'Migration Workspace',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF163026)),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 600;
+        final actionRow = Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (onConfigureServer != null) ...[
+              OutlinedButton.icon(
+                onPressed: onConfigureServer,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 34),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  side: BorderSide(color: backendConnected ? const Color(0xFFBCE3CC) : const Color(0xFFD5E2DB)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                 ),
-                const SizedBox(width: 4),
-                _WorkflowStepChip(number: '1', label: 'Upload .mdb', done: step1Done, active: !step1Done),
-                const Icon(Icons.chevron_right, size: 16, color: Color(0xFF98A2B3)),
-                _WorkflowStepChip(number: '2', label: 'Export / Stage', done: step2Done, active: step1Done && !step2Done),
-                const Icon(Icons.chevron_right, size: 16, color: Color(0xFF98A2B3)),
-                _WorkflowStepChip(number: '3', label: 'Upload Azure', done: step3Done, active: step2Done && !step3Done),
-              ],
+                icon: Icon(
+                  backendConnected ? Icons.cloud_done_outlined : Icons.link_outlined,
+                  size: 15,
+                  color: backendConnected ? const Color(0xFF1F7A4D) : const Color(0xFF667085),
+                ),
+                label: const Text('Server', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF163026))),
+              ),
+              const SizedBox(width: 6),
+            ],
+            OutlinedButton.icon(
+              onPressed: onReplayTour,
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(0, 34),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                side: const BorderSide(color: Color(0xFFD5E2DB)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              ),
+              icon: const Icon(Icons.help_outline, size: 15, color: Color(0xFF1F7A4D)),
+              label: const Text('Guide', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF163026))),
             ),
+          ],
+        );
+
+        final chips = compact
+            ? Row(
+                children: [
+                  Expanded(child: _WorkflowStepChip(number: '1', label: 'Upload', done: step1Done, active: !step1Done, compact: true)),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 2),
+                    child: Icon(Icons.chevron_right, size: 14, color: Color(0xFF98A2B3)),
+                  ),
+                  Expanded(child: _WorkflowStepChip(number: '2', label: 'Export', done: step2Done, active: step1Done && !step2Done, compact: true)),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 2),
+                    child: Icon(Icons.chevron_right, size: 14, color: Color(0xFF98A2B3)),
+                  ),
+                  Expanded(child: _WorkflowStepChip(number: '3', label: 'Azure', done: step3Done, active: step2Done && !step3Done, compact: true)),
+                ],
+              )
+            : Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  const Text(
+                    'Migration Workspace',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF163026)),
+                  ),
+                  const SizedBox(width: 4),
+                  _WorkflowStepChip(number: '1', label: 'Upload .mdb', done: step1Done, active: !step1Done),
+                  const Icon(Icons.chevron_right, size: 16, color: Color(0xFF98A2B3)),
+                  _WorkflowStepChip(number: '2', label: 'Export / Stage', done: step2Done, active: step1Done && !step2Done),
+                  const Icon(Icons.chevron_right, size: 16, color: Color(0xFF98A2B3)),
+                  _WorkflowStepChip(number: '3', label: 'Upload Azure', done: step3Done, active: step2Done && !step3Done),
+                ],
+              );
+
+        return Container(
+          padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFE3EAE6)),
+            boxShadow: const [BoxShadow(color: Color(0x0A163026), blurRadius: 12, offset: Offset(0, 4))],
           ),
-          const SizedBox(width: 8),
-          OutlinedButton.icon(
-            onPressed: onReplayTour,
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(0, 36),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              side: const BorderSide(color: Color(0xFFD5E2DB)),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            ),
-            icon: const Icon(Icons.help_outline, size: 16, color: Color(0xFF1F7A4D)),
-            label: const Text('Guide', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF163026))),
-          ),
-        ],
-      ),
+          child: compact
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Text(
+                            'Migration Workspace',
+                            style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: Color(0xFF163026)),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        actionRow,
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    chips,
+                  ],
+                )
+              : Row(
+                  children: [
+                    Expanded(child: chips),
+                    const SizedBox(width: 8),
+                    actionRow,
+                  ],
+                ),
+        );
+      },
     );
   }
 }
@@ -421,12 +524,14 @@ class _WorkflowStepChip extends StatelessWidget {
     required this.label,
     required this.done,
     required this.active,
+    this.compact = false,
   });
 
   final String number;
   final String label;
   final bool done;
   final bool active;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -441,18 +546,26 @@ class _WorkflowStepChip extends StatelessWidget {
             ? const Color(0xFF1D4ED8)
             : const Color(0xFF667085);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 10, vertical: 5),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: fg.withValues(alpha: 0.28)),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: compact ? MainAxisSize.max : MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(done ? Icons.check_circle : Icons.radio_button_checked, size: 13, color: fg),
-          const SizedBox(width: 5),
-          Text('$number. $label', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: fg)),
+          Icon(done ? Icons.check_circle : Icons.radio_button_checked, size: 12, color: fg),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              '$number. $label',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: compact ? 11 : 12, fontWeight: FontWeight.w700, color: fg),
+            ),
+          ),
         ],
       ),
     );
@@ -475,71 +588,99 @@ class _UploadHeroCard extends StatelessWidget {
     final fileName = jobs.sourceFiles.isEmpty ? 'No Access file selected' : pathBaseName(jobs.sourceFiles.first);
     final tableCount = jobs.mdbTables.length;
 
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: hasDb ? const Color(0xFFBCE3CC) : const Color(0xFFD5E2DB), width: 1.2),
-        boxShadow: const [BoxShadow(color: Color(0x0D163026), blurRadius: 16, offset: Offset(0, 6))],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: hasDb ? const Color(0xFFE5F3EB) : const Color(0xFFF2F6F4),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(
-              hasDb ? Icons.storage_rounded : Icons.upload_file_rounded,
-              color: const Color(0xFF1F7A4D),
-              size: 26,
-            ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stackVertically = constraints.maxWidth < 540;
+        final iconBox = Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: hasDb ? const Color(0xFFE5F3EB) : const Color(0xFFF2F6F4),
+            borderRadius: BorderRadius.circular(14),
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          child: Icon(
+            hasDb ? Icons.storage_rounded : Icons.upload_file_rounded,
+            color: const Color(0xFF1F7A4D),
+            size: 24,
+          ),
+        );
+
+        final infoBlock = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              hasDb ? fileName : 'Upload Legacy Access Database (.mdb)',
+              style: TextStyle(
+                fontSize: stackVertically ? 15 : 16,
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFF163026),
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
-                  hasDb ? fileName : 'Upload Legacy Access Database (.mdb)',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF163026)),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  hasDb
+                      ? '$tableCount tables scanned & ready for export or migration'
+                      : 'Select an EmTrack3 .mdb or .accdb file from your device',
+                  style: const TextStyle(fontSize: 13, color: Color(0xFF475467), height: 1.35),
                 ),
-                const SizedBox(height: 4),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      hasDb
-                          ? '$tableCount tables scanned & ready for export or migration'
-                          : 'Select an EmTrack3 .mdb or .accdb file from your computer',
-                      style: const TextStyle(fontSize: 13, color: Color(0xFF475467)),
-                    ),
-                    if (hasDb)
-                      _MetricChip(label: '$tableCount tables', color: const Color(0xFF1F7A4D)),
-                  ],
-                ),
+                if (hasDb) _MetricChip(label: '$tableCount tables', color: const Color(0xFF1F7A4D)),
               ],
             ),
+          ],
+        );
+
+        final actionButton = FilledButton.icon(
+          onPressed: jobs.busy ? null : onPickFile,
+          style: FilledButton.styleFrom(
+            minimumSize: Size(stackVertically ? double.infinity : 0, 44),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           ),
-          const SizedBox(width: 12),
-          FilledButton.icon(
-            onPressed: jobs.busy ? null : onPickFile,
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(0, 44),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            ),
-            icon: const Icon(Icons.folder_open_outlined, size: 18),
-            label: Text(hasDb ? 'Change File' : 'Select .mdb File'),
+          icon: const Icon(Icons.folder_open_outlined, size: 18),
+          label: Text(hasDb ? 'Change File' : 'Select .mdb File'),
+        );
+
+        return Container(
+          padding: EdgeInsets.all(stackVertically ? 14 : 18),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: hasDb ? const Color(0xFFBCE3CC) : const Color(0xFFD5E2DB), width: 1.2),
+            boxShadow: const [BoxShadow(color: Color(0x0D163026), blurRadius: 16, offset: Offset(0, 6))],
           ),
-        ],
-      ),
+          child: stackVertically
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        iconBox,
+                        const SizedBox(width: 12),
+                        Expanded(child: infoBlock),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    actionButton,
+                  ],
+                )
+              : Row(
+                  children: [
+                    iconBox,
+                    const SizedBox(width: 14),
+                    Expanded(child: infoBlock),
+                    const SizedBox(width: 12),
+                    actionButton,
+                  ],
+                ),
+        );
+      },
     );
   }
 }
@@ -548,12 +689,14 @@ class _AzureMigrationCard extends StatelessWidget {
   const _AzureMigrationCard({
     required this.jobs,
     required this.hasDb,
+    required this.expandSpace,
     required this.onUploadAll,
     required this.onUploadSelected,
   });
 
   final MigrationController jobs;
   final bool hasDb;
+  final bool expandSpace;
   final VoidCallback onUploadAll;
   final VoidCallback onUploadSelected;
 
@@ -561,7 +704,7 @@ class _AzureMigrationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ready = jobs.azureConfigured;
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(expandSpace ? 18 : 14),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
@@ -569,6 +712,7 @@ class _AzureMigrationCard extends StatelessWidget {
         boxShadow: const [BoxShadow(color: Color(0x0D163026), blurRadius: 16, offset: Offset(0, 6))],
       ),
       child: Column(
+        mainAxisSize: expandSpace ? MainAxisSize.max : MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
@@ -606,7 +750,7 @@ class _AzureMigrationCard extends StatelessWidget {
               color: ready ? const Color(0xFF1F7A4D) : const Color(0xFFB54708),
             ),
           ),
-          const Spacer(),
+          if (expandSpace) const Spacer(),
           const SizedBox(height: 14),
           FilledButton.icon(
             onPressed: jobs.busy ? null : onUploadAll,
@@ -617,7 +761,7 @@ class _AzureMigrationCard extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: jobs.busy || !hasDb ? null : onUploadSelected,
             icon: const Icon(Icons.checklist_outlined, size: 18),
-            label: const Text('Choose Specific Tables & Upload'),
+            label: const Text('Choose Specific Tables & Upload', maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         ],
       ),
@@ -628,12 +772,14 @@ class _AzureMigrationCard extends StatelessWidget {
 class _ReportsExportCard extends StatelessWidget {
   const _ReportsExportCard({
     required this.jobs,
+    required this.expandSpace,
     required this.onExportBundle,
     required this.onExportSingle,
     required this.onBuildSqlite,
   });
 
   final MigrationController jobs;
+  final bool expandSpace;
   final VoidCallback onExportBundle;
   final VoidCallback onExportSingle;
   final VoidCallback onBuildSqlite;
@@ -641,7 +787,7 @@ class _ReportsExportCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(expandSpace ? 18 : 14),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
@@ -649,6 +795,7 @@ class _ReportsExportCard extends StatelessWidget {
         boxShadow: const [BoxShadow(color: Color(0x0D163026), blurRadius: 16, offset: Offset(0, 6))],
       ),
       child: Column(
+        mainAxisSize: expandSpace ? MainAxisSize.max : MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
@@ -676,24 +823,24 @@ class _ReportsExportCard extends StatelessWidget {
             'Pick tables to download clean CSV spreadsheets (.zip), inspect a single table, or generate a local SQLite backup.',
             style: TextStyle(fontSize: 13, height: 1.45, color: Color(0xFF475467)),
           ),
-          const Spacer(),
+          if (expandSpace) const Spacer(),
           const SizedBox(height: 14),
           OutlinedButton.icon(
             onPressed: jobs.busy ? null : onExportBundle,
             icon: const Icon(Icons.folder_zip_outlined, size: 18, color: Color(0xFF1F7A4D)),
-            label: const Text('Export CSV Bundle (.zip)'),
+            label: const Text('Export CSV Bundle (.zip)', maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: jobs.busy ? null : onExportSingle,
             icon: const Icon(Icons.table_chart_outlined, size: 18, color: Color(0xFF1D4ED8)),
-            label: const Text('Export Single Table (Custom Columns)'),
+            label: const Text('Export Single Table (Custom Columns)', maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: jobs.busy ? null : onBuildSqlite,
             icon: const Icon(Icons.storage_outlined, size: 18, color: Color(0xFF475467)),
-            label: const Text('Build & Download Local.sqlite'),
+            label: const Text('Build & Download Local.sqlite', maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         ],
       ),

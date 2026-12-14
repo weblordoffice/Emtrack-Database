@@ -92,6 +92,12 @@ class MigrationController extends ChangeNotifier {
     }
   }
 
+  Future<bool> setBackendUrlAndConnect(String url) async {
+    backend.setBaseUrl(url);
+    await connectBackendAndLoadDefault();
+    return backendConnected;
+  }
+
   Future<void> uploadMdbBytes(String fileName, Uint8List bytes) async {
     await _run('Open $fileName', () async {
       _setProgress(0.2, 'Uploading $fileName...');

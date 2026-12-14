@@ -88,6 +88,11 @@ class BackendClient {
     return _resolvedBaseUrl!;
   }
 
+  void setBaseUrl(String url) {
+    final trimmed = url.trim().replaceAll(RegExp(r'/+$'), '');
+    _resolvedBaseUrl = trimmed.isEmpty ? 'http://127.0.0.1:8080' : trimmed;
+  }
+
   Future<bool> _ping(String base) async {
     try {
       final res = await _client.get(Uri.parse('$base/api/health')).timeout(const Duration(seconds: 2));

@@ -134,9 +134,9 @@ class _TourOverlayState extends State<_TourOverlay> {
       final spaceBelow = media.height - rect.bottom;
       final spaceAbove = rect.top;
       if (spaceBelow >= 230 || spaceBelow >= spaceAbove) {
-        cardTop = (rect.bottom + 14).clamp(cardMargin, math.max(cardMargin, media.height - 245));
+        cardTop = (rect.bottom + 12).clamp(cardMargin, math.max(cardMargin, media.height - 260));
       } else {
-        cardTop = (rect.top - 220).clamp(cardMargin, math.max(cardMargin, media.height - 245));
+        cardTop = (rect.top - 235).clamp(cardMargin, math.max(cardMargin, media.height - 260));
       }
     }
 
