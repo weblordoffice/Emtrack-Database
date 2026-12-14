@@ -64,7 +64,9 @@ class AppSession extends ChangeNotifier {
     final last = indexOf('LastLogin');
     String cell(List<String> row, int index) => index >= 0 && index < row.length ? row[index].trim() : '';
     for (final row in table.rows) {
-      if (cell(row, user).toLowerCase() != name.toLowerCase()) continue;
+      final matchesUser = cell(row, user).toLowerCase() == name.toLowerCase();
+      final matchesId = cell(row, id).toLowerCase() == name.toLowerCase();
+      if (!matchesUser && !matchesId) continue;
       if (cell(row, pw) != password) return null;
       return PlantUser(
         id: cell(row, id),

@@ -57,8 +57,12 @@ class CollectPage extends StatelessWidget {
   Future<void> _run(BuildContext context) async {
     if (jobs.mdbTables.length < 2) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Open the Access database from Home first. This phone only has USERS until then.')),
+        const SnackBar(content: Text('Open the Access database from Home first.')),
       );
+      return;
+    }
+    if (jobs.backendSessionId != null) {
+      await jobs.collectFromBackend();
       return;
     }
     final source = {

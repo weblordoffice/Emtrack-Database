@@ -1,9 +1,11 @@
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../csv_table.dart';
 import '../lookup_store.dart';
 import '../migration_controller.dart';
+import '../web_download.dart';
 import '../widgets/csv_grid.dart';
 import '../widgets/section.dart';
 
@@ -98,6 +100,11 @@ class _LookupsPageState extends State<LookupsPage> {
   }
 
   Future<void> _export(CsvTable table) async {
+    if (kIsWeb) {
+      final dataUri = Uri.dataFromString(table.toCsv(), mimeType: 'text/csv').toString();
+      triggerBrowserDownload(dataUri);
+      return;
+    }
     final location = await getSaveLocation(
       suggestedName: '${table.name.replaceAll(' ', '_')}.csv',
       acceptedTypeGroups: const [XTypeGroup(label: 'CSV', extensions: ['csv'])],

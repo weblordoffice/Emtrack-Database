@@ -41,6 +41,23 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <script>
+    window.emtrackDownload = function(url, filename) {
+      var a = document.createElement('a');
+      a.href = url;
+      if (filename) a.download = filename;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    };
+    window.emtrackGetFlag = function(key) {
+      try { return window.localStorage.getItem(key) === '1'; } catch (e) { return false; }
+    };
+    window.emtrackSetFlag = function(key, val) {
+      try { window.localStorage.setItem(key, val ? '1' : '0'); } catch (e) {}
+    };
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

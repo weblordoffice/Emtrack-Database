@@ -1,6 +1,13 @@
 venv/
+venv311/
+.venv/
 .idea/
+.vscode/
 __pycache__/
-*.pyc
+*.py[cod]
+*.sqlite
+*.db
 Azure.txt
 Logs/
+.DS_Store
+Thumbs.db

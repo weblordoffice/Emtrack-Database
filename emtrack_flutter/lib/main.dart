@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -8,6 +6,7 @@ import 'lookup_store.dart';
 import 'migration_controller.dart';
 import 'nav.dart';
 import 'plant_images.dart';
+import 'platform_io.dart';
 import 'pages/activity_page.dart';
 import 'pages/azure_add_page.dart';
 import 'pages/collect_page.dart';
@@ -53,16 +52,20 @@ class _EmTrackAppState extends State<EmTrackApp> {
   }
 
   Future<void> _openPlantUsers() async {
-    if (File(defaultAccessDatabase).existsSync()) {
+    if (fileExistsSync(defaultAccessDatabase)) {
       await _jobs.openMdb(defaultAccessDatabase);
       return;
     }
-    if (File(deviceUsersCsv).existsSync()) {
+    if (fileExistsSync(deviceUsersCsv)) {
       await _jobs.openUsersCsv(deviceUsersCsv);
       return;
     }
     final csv = await rootBundle.loadString('assets/plant/USERS.csv');
     await _jobs.openUsersText(csv, source: 'assets/plant/USERS.csv');
+    final bindingName = WidgetsBinding.instance.runtimeType.toString();
+    if (!bindingName.contains('Test')) {
+      await _jobs.connectBackendAndLoadDefault();
+    }
   }
 
   @override

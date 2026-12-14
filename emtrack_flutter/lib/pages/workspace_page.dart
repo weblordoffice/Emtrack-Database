@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 
 import '../nav.dart';
+import '../platform_io.dart';
 import '../widgets/section.dart';
 
 class WorkspacePage extends StatelessWidget {
@@ -136,9 +135,8 @@ class WorkspacePage extends StatelessWidget {
   }
 
   String _liveCount(String name) {
-    final dir = Directory('$projectRoot/$name');
-    if (!dir.existsSync()) return 'included in the app';
-    final count = dir.listSync().whereType<File>().length;
-    return '$count files on this Mac';
+    final count = countFilesInDirSync('$projectRoot/$name');
+    if (count == null) return 'included in the app';
+    return '$count files on this machine';
   }
 }
