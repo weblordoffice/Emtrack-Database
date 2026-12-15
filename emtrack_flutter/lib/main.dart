@@ -8,20 +8,12 @@ import 'nav.dart';
 import 'plant_images.dart';
 import 'platform_io.dart';
 import 'pages/activity_page.dart';
-import 'pages/azure_add_page.dart';
 import 'pages/collect_page.dart';
-import 'pages/images_page.dart';
 import 'pages/login_page.dart';
 import 'pages/lookups_page.dart';
 import 'pages/manager_page.dart';
-import 'pages/maps_page.dart';
-import 'pages/merger_page.dart';
-import 'pages/overview_page.dart';
-import 'pages/pipeline_page.dart';
-import 'pages/plant_page.dart';
 import 'pages/splash_page.dart';
 import 'pages/tables_page.dart';
-import 'pages/workspace_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -219,36 +211,11 @@ class _HomeShellState extends State<HomeShell> {
 
   Widget _page(Dest dest) {
     return switch (dest) {
-      Dest.plant => PlantPage(jobs: widget.jobs, session: widget.session),
-      Dest.images => const ImagesPage(),
-      Dest.overview => OverviewPage(store: widget.store, onOpen: _open),
       Dest.manager => ManagerPage(store: widget.store, jobs: widget.jobs),
       Dest.tables => TablesPage(jobs: widget.jobs),
-      Dest.mappers => LookupsPage(store: widget.store, jobs: widget.jobs, bundleId: 'mappers'),
-      Dest.sourceValues => LookupsPage(store: widget.store, jobs: widget.jobs, bundleId: 'values'),
-      Dest.azureValues => LookupsPage(store: widget.store, jobs: widget.jobs, bundleId: 'azure'),
-      Dest.newValues => LookupsPage(store: widget.store, jobs: widget.jobs, bundleId: 'new'),
       Dest.collect => CollectPage(jobs: widget.jobs),
-      Dest.maps => MapsPage(store: widget.store),
-      Dest.addAzure => AzureAddPage(store: widget.store),
-      Dest.merger => MergerPage(jobs: widget.jobs),
-      Dest.pipeline => PipelinePage(store: widget.store, onOpen: _open),
-      Dest.workspace => const WorkspacePage(),
+      Dest.mappers => LookupsPage(store: widget.store, jobs: widget.jobs, bundleId: 'mappers'),
       Dest.activity => ActivityPage(jobs: widget.jobs),
-    };
-  }
-
-  List<NavEntry> _chips(Dest dest) {
-    return switch (dest) {
-      Dest.manager => const [],
-      Dest.plant || Dest.images => navGroups[0].entries,
-      Dest.mappers || Dest.sourceValues || Dest.azureValues || Dest.newValues => navGroups[2].entries,
-      Dest.collect || Dest.maps || Dest.addAzure || Dest.merger || Dest.pipeline => navGroups[3].entries,
-      _ => [
-        for (final entry in navGroups[1].entries)
-          if (entry.dest != Dest.manager) entry,
-        ...navGroups[4].entries,
-      ],
     };
   }
 
@@ -262,7 +229,7 @@ class _HomeShellState extends State<HomeShell> {
         body: Row(
           children: [
             SizedBox(
-              width: 272,
+              width: 260,
               child: _Rail(dest: dest, session: widget.session, onOpen: _open, onSignOut: widget.session.signOut),
             ),
             const VerticalDivider(width: 1),
@@ -311,12 +278,7 @@ class _HomeShellState extends State<HomeShell> {
           child: Divider(height: 1, thickness: 1, color: Color(0xFFE6E6E6)),
         ),
       ),
-      body: Column(
-        children: [
-          if (_chips(dest).length > 1) _SectionChips(entries: _chips(dest), selected: dest, onOpen: _open),
-          Expanded(child: page),
-        ],
-      ),
+      body: page,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _barIndex(dest),
         height: 68,
@@ -325,17 +287,17 @@ class _HomeShellState extends State<HomeShell> {
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         destinations: const [
           NavigationDestination(icon: Icon(Icons.storage_outlined), selectedIcon: Icon(Icons.storage), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.factory_outlined), selectedIcon: Icon(Icons.factory), label: 'Plant'),
+          NavigationDestination(icon: Icon(Icons.grid_view_outlined), selectedIcon: Icon(Icons.grid_view), label: 'Tables'),
+          NavigationDestination(icon: Icon(Icons.download_outlined), selectedIcon: Icon(Icons.download), label: 'Collect'),
           NavigationDestination(icon: Icon(Icons.compare_arrows), label: 'Lookups'),
-          NavigationDestination(icon: Icon(Icons.route_outlined), selectedIcon: Icon(Icons.route), label: 'Pipeline'),
-          NavigationDestination(icon: Icon(Icons.grid_view_outlined), selectedIcon: Icon(Icons.grid_view), label: 'More'),
+          NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long), label: 'Activity'),
         ],
         onDestinationSelected: (index) => _open(const [
           Dest.manager,
-          Dest.plant,
-          Dest.mappers,
+          Dest.tables,
           Dest.collect,
-          Dest.overview,
+          Dest.mappers,
+          Dest.activity,
         ][index]),
       ),
     );
@@ -345,44 +307,11 @@ class _HomeShellState extends State<HomeShell> {
 int _barIndex(Dest dest) {
   return switch (dest) {
     Dest.manager => 0,
-    Dest.plant || Dest.images => 1,
-    Dest.mappers || Dest.sourceValues || Dest.azureValues || Dest.newValues => 2,
-    Dest.collect || Dest.maps || Dest.addAzure || Dest.merger || Dest.pipeline => 3,
-    _ => 4,
+    Dest.tables => 1,
+    Dest.collect => 2,
+    Dest.mappers => 3,
+    Dest.activity => 4,
   };
-}
-
-class _SectionChips extends StatelessWidget {
-  const _SectionChips({required this.entries, required this.selected, required this.onOpen});
-
-  final List<NavEntry> entries;
-  final Dest selected;
-  final ValueChanged<Dest> onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 48,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-        children: [
-          for (final entry in entries)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: ChoiceChip(
-                label: Text(entry.label, style: const TextStyle(color: Colors.black)),
-                selected: entry.dest == selected,
-                selectedColor: const Color(0xFFE5F3EB),
-                backgroundColor: Colors.white,
-                side: const BorderSide(color: Color(0xFFD5E2DB)),
-                onSelected: (_) => onOpen(entry.dest),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 }
 
 class _Rail extends StatelessWidget {
