@@ -51,7 +51,7 @@ class AbstractSQLServer(object):
         This function returns the list of tables in sql server
         :return: 
         """
-        return list(self.database_inspector.get_table_names())
+        return list(self.database_inspector.get_table_names(schema='dbo'))
 
     def is_table_in_sqldb(self, table):
         """
@@ -59,7 +59,7 @@ class AbstractSQLServer(object):
         :param table: 
         :return: 
         """
-        if table in self.database_inspector.get_table_names():
+        if table in self.database_inspector.get_table_names(schema='dbo'):
             return True
         else:
             print("ERROR: table not in the sqldb")

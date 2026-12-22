@@ -8,10 +8,24 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# Local databases & credentials
+# Local databases, logs & secrets
 *.sqlite
 *.db
+*.mdb
+*.accdb
+*.log
+.env
+.env.*
+!.env.example
 Azure.txt
+guide/
+secrets/
+secrets.json
+SampleData/
+Tables/
+Logs/*
+!Logs/.gitignore
+~$*.xlsx
 
 # IDE
 .idea/

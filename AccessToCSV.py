@@ -9,6 +9,9 @@ Also, most of the functionality needed to run the EmTrack merger lies here.
 
 # Imports
 import os
+from pathlib import Path
+import re
+import warnings
 import pyodbc
 import pandas as pd
 import datetime
@@ -17,6 +20,17 @@ from openpyxl import load_workbook
 import sys
 import numpy as np
 from otrecodrive.database.AzureSQLServer import AzureSQL
+
+
+def _quote_ident(name: str) -> str:
+    return "[" + str(name).replace("]", "]]") + "]"
+
+
+def _safe_csv_stem(name: str) -> str:
+    cleaned = re.sub(r'[<>:"/\\|?*\x00-\x1f]+', "_", str(name))
+    cleaned = re.sub(r"\.{2,}", "_", cleaned)
+    cleaned = re.sub(r"_+", "_", cleaned).strip("._ ")
+    return cleaned or "export"
 
 # Main class
 class AccessToCSV:
@@ -49,14 +63,29 @@ class AccessToCSV:
             log_file.write('\n' + '--------------- New Session ---------------' + '\n')
         
         if file_path != '':
+            p = Path(self.file_path)
+            if not p.is_file() or p.suffix.lower() not in ('.mdb', '.accdb') or ';' in str(self.file_path):
+                raise ValueError(f"Invalid Microsoft Access file path: {self.file_path}")
             try:
-                self.connection = pyodbc.connect('DRIVER={};DBQ={}'.format(self.driver, self.file_path))
+                self.connection = pyodbc.connect('DRIVER={};DBQ={};ReadOnly=1'.format(self.driver, self.file_path))
             except Exception as e:
                 self.log_err('Initial connection to ' + self.file_path +
                              ' failed. Check database file path and/or permissions: ' + str(e))
-                sys.exit(-1)
-            
+                raise
+
             self.generate_table_list()
+        else:
+            self.connection = None
+
+    def close(self):
+        """Safely close underlying ODBC connection if open."""
+        conn = getattr(self, 'connection', None)
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
+            self.connection = None
     
     def generate_table_list(self):
         """
@@ -70,7 +99,7 @@ class AccessToCSV:
         except Exception as e:
             self.log_err('Connection to ' + self.file_path +
                          ' failed when fetching table list. Check database file path and/or permissions: ' + str(e))
-            sys.exit(-1)
+            raise
     
     def get_table_list(self):
         """
@@ -97,7 +126,7 @@ class AccessToCSV:
         except Exception as e:
             self.log_err('Fatal error occurred getting column names from table ' + table + ' in database ' +
                          self.file_path + ': ' + str(e))
-            sys.exit(-1)
+            raise
     
     def dump_table_to_csv(self, table, columns=None):
         """
@@ -117,21 +146,30 @@ class AccessToCSV:
         except Exception as e:
             self.log_err('Fatal error occurred in dumping table ' + table + ' in database ' + self.file_path +
                          ' : ' + str(e))
-            
-            sys.exit(-1)
+            raise
         
         try:
             if not columns:
-                query = """select * from [{0}]""".format(table)
+                query = "SELECT * FROM {0}".format(_quote_ident(table))
             else:
-                query = """select [{0}] from [{1}]""".format(', '.join(columns), table)
-            
-            df = pd.read_sql(query, self.connection)
-            df.to_csv(os.path.join(os.getcwd(), 'Tables', (self.file_name[:-4] + '_' +
-                                                           table.lower()).replace(' ', '_') + '.csv'))
+                cols_sql = ", ".join(_quote_ident(c) for c in columns)
+                query = "SELECT {0} FROM {1}".format(cols_sql, _quote_ident(table))
+
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", UserWarning)
+                df = pd.read_sql(query, self.connection)
+
+            tables_root = Path(os.getcwd(), 'Tables').resolve()
+            tables_root.mkdir(parents=True, exist_ok=True)
+            safe_name = _safe_csv_stem((self.file_name[:-4] + '_' + table.lower()).replace(' ', '_')) + '.csv'
+            out_path = (tables_root / safe_name).resolve()
+            if tables_root not in out_path.parents:
+                raise ValueError(f"Unsafe CSV output path rejected: {out_path}")
+            df.to_csv(out_path, index=False)
         except Exception as e:
             self.log_err('Error occurred in dumping table ' + table + ' in database ' + self.file_path +
                          ' : ' + str(e))
+            raise
     
     def log_err(self, err_message):
         """
@@ -164,13 +202,21 @@ class AccessToCSV:
         
         except Exception as e:
             self.log_err('Fatal error occurred in dumping database ' + self.file_path + ' : ' + str(e))
-            sys.exit(-1)
+            raise
         
         self.progress = 0
         for index, table in enumerate(tables):
             self.dump_table_to_csv(table)
-            self.progress = index / len(tables)
-    
+            self.progress = (index + 1) / max(1, len(tables))
+
+    def dump_all_to_csv(self):
+        """Export all Access tables to CSV."""
+        return self.dump_database_to_csv(None)
+
+    def dump_selected_to_csv(self, tables):
+        """Export selected Access tables to CSV."""
+        return self.dump_database_to_csv(tables)
+
     def add_database_to_local(self, database, tables=None):
         """
         Adds tables to a local sqlite database.
@@ -179,35 +225,30 @@ class AccessToCSV:
         :param tables:
         :return:
         """
+        if str(database)[-7:].lower() != '.sqlite':
+            raise ValueError("Target database file must end with .sqlite")
+
+        db_url = 'sqlite:///' + str(database)
+        database_engine = sqla.create_engine(db_url)
         try:
-            if database[-7:] != '.sqlite':
-                pass
-            else:
-                database = 'sqlite:///' + database
-                database_engine = sqla.create_engine(database)
-                try:
-                    self.progress = 0
-                    if tables:
-                        total = len(tables)
-                    else:
-                        tables = self.table_list
-                        total = len(tables)
-                    for i in range(total):
-                        try:
-                            query = """select * from [{0}]""".format(tables[i])
-                            df = pd.read_sql(query, self.connection)
-                            df.to_sql(tables[i], database_engine)
-                            self.progress = i / total
-                        except Exception as e:
-                            self.log_err('Error when adding ' + tables[i] + ' to Azure: ' + str(e))
-                
-                except Exception as e:
-                    self.log_err('Error occurred in dumping from database ' + self.file_path +
-                                 ' to master tables in database ' + database + ' : ' + str(e))
-        
+            self.progress = 0
+            target_tables = list(tables) if tables else list(self.table_list)
+            total = len(target_tables)
+            for i, tbl_name in enumerate(target_tables):
+                if tbl_name not in self.table_list:
+                    continue
+                query = "SELECT * FROM {0}".format(_quote_ident(tbl_name))
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore", UserWarning)
+                    df = pd.read_sql(query, self.connection)
+                df.to_sql(tbl_name, database_engine, if_exists='replace', index=False)
+                self.progress = (i + 1) / max(1, total)
         except Exception as e:
-            self.log_err('Fatal error occurred in connecting to database ' + database + ' : ' + str(e))
-            sys.exit(-1)
+            self.log_err('Error occurred in dumping from database ' + self.file_path +
+                         ' to local sqlite ' + str(database) + ' : ' + str(e))
+            raise
+        finally:
+            database_engine.dispose()
     
     def add_local_to_azure(self, local):
         """
