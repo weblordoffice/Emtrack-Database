@@ -1,5 +1,5 @@
 @echo off
-setlocal
+setlocal EnableDelayedExpansion
 cd /d "%~dp0"
 
 if not exist "venv311\Scripts\python.exe" (
@@ -46,8 +46,8 @@ if not exist "venv311\Scripts\python.exe" (
         exit /b 1
     )
 
-    echo [Setup] Creating Python virtual environment using "%PY_EXE%"...
-    "%PY_EXE%" -m venv venv311
+    echo [Setup] Creating Python virtual environment using "!PY_EXE!"...
+    "!PY_EXE!" -m venv venv311
     if errorlevel 1 (
         echo [ERROR] Failed to create virtual environment.
         pause
